@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 
@@ -91,6 +92,38 @@ app.post('/api/token', async (req, res) => {
     console.error('Error creating token:', error);
     res.status(500).json({ error: 'Failed to generate token' });
   }
+});
+
+// SSL and domain verification handler (.well-known, fileauth.txt, etc.)
+app.use((req, res, next) => {
+  const requestedFile = req.path.replace(/^\/+/, '');
+  if (!requestedFile) return next();
+
+  // Search locations for verification / authorization files
+  const searchPaths = [
+    path.join(__dirname, 'public', requestedFile),
+    path.join(__dirname, requestedFile),
+    path.join(__dirname, '..', requestedFile),
+    path.join(__dirname, '..', 'public_html', requestedFile),
+  ];
+
+  for (const filePath of searchPaths) {
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      return res.sendFile(path.resolve(filePath));
+    }
+  }
+
+  // If request is for an SSL verification file (.txt or fileauth or .well-known)
+  // but the file does not exist, do NOT return index.html (SPA). Return a 404 instead.
+  if (
+    requestedFile.includes('fileauth') ||
+    requestedFile.includes('.well-known') ||
+    requestedFile.endsWith('.txt')
+  ) {
+    return res.status(404).type('text/plain').send('Verification file not found on server.');
+  }
+
+  next();
 });
 
 // Single Page Application fallback for all unmatched GET requests
