@@ -39,7 +39,7 @@ A modern, responsive group video calling web application powered by **LiveKit** 
 Custom Meet/
 ├── .env                  # LiveKit URL and credentials (defaults for dev server)
 ├── package.json          # Dependencies and npm scripts
-├── server.js             # Express backend for tokens and static serving
+├── app.js                # Express backend for tokens and static serving
 ├── src/
 │   └── client.js         # Frontend LiveKit client and UI interaction logic
 └── public/

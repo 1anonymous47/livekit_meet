@@ -5,20 +5,26 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 
+// Load environment configuration from .env file
 dotenv.config();
+
+// Centralized application configuration loaded from environment
+const config = {
+  port: parseInt(process.env.PORT, 10) || 3000,
+  livekitUrl: process.env.LIVEKIT_URL || 'ws://localhost:7880',
+  apiKey: process.env.LIVEKIT_API_KEY || 'devkey',
+  apiSecret: process.env.LIVEKIT_API_SECRET || 'secret',
+  defaultRoom: process.env.DEFAULT_ROOM || 'Meeting-Room-1',
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-const LIVEKIT_URL = process.env.LIVEKIT_URL || 'ws://localhost:7880';
-const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY || 'devkey';
-const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET || 'secret';
 
 // LiveKit HTTP URL for RoomServiceClient
-const LIVEKIT_HTTP_URL = LIVEKIT_URL.replace('ws://', 'http://').replace('wss://', 'https://');
-const roomService = new RoomServiceClient(LIVEKIT_HTTP_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+const livekitHttpUrl = config.livekitUrl.replace('ws://', 'http://').replace('wss://', 'https://');
+const roomService = new RoomServiceClient(livekitHttpUrl, config.apiKey, config.apiSecret);
 
 app.use(cors());
 app.use(express.json());
@@ -27,8 +33,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Configuration endpoint
 app.get('/api/config', (req, res) => {
   res.json({
-    livekitUrl: LIVEKIT_URL,
-    defaultRoom: 'Meeting-Room-1',
+    livekitUrl: config.livekitUrl,
+    defaultRoom: config.defaultRoom,
   });
 });
 
@@ -58,7 +64,7 @@ app.post('/api/token', async (req, res) => {
       return res.status(400).json({ error: 'roomName and identity are required.' });
     }
 
-    const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
+    const at = new AccessToken(config.apiKey, config.apiSecret, {
       identity,
       name: name || identity,
       ttl: '6h',
@@ -79,7 +85,7 @@ app.post('/api/token', async (req, res) => {
       roomName,
       identity,
       name: name || identity,
-      livekitUrl: LIVEKIT_URL,
+      livekitUrl: config.livekitUrl,
     });
   } catch (error) {
     console.error('Error creating token:', error);
@@ -92,11 +98,13 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
+app.listen(config.port, () => {
   console.log(`===============================================`);
   console.log(`Custom Meet is running!`);
-  console.log(`Web UI URL:     http://localhost:${PORT}`);
-  console.log(`LiveKit URL:    ${LIVEKIT_URL}`);
-  console.log(`LiveKit API Key: ${LIVEKIT_API_KEY}`);
+  console.log(`Web UI URL:      http://localhost:${config.port}`);
+  console.log(`LiveKit URL:     ${config.livekitUrl}`);
+  console.log(`LiveKit API Key: ${config.apiKey}`);
   console.log(`===============================================`);
 });
+
+export default app;
