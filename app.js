@@ -29,7 +29,28 @@ const roomService = new RoomServiceClient(livekitHttpUrl, config.apiKey, config.
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'allow' }));
+
+// Dedicated handler for ACME HTTP-01 Challenge (Let's Encrypt, ZeroSSL, etc.)
+app.get('/.well-known/acme-challenge/:token', (req, res) => {
+  const token = req.params.token;
+  const searchPaths = [
+    path.join(__dirname, '.well-known', 'acme-challenge', token),
+    path.join(__dirname, 'public', '.well-known', 'acme-challenge', token),
+    path.join(__dirname, '..', '.well-known', 'acme-challenge', token),
+    path.join(__dirname, '..', 'public_html', '.well-known', 'acme-challenge', token),
+  ];
+
+  for (const filePath of searchPaths) {
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      const content = fs.readFileSync(filePath);
+      return res.send(content);
+    }
+  }
+
+  return res.status(404).type('text/plain').send('ACME challenge token not found.');
+});
 
 // Configuration endpoint
 app.get('/api/config', (req, res) => {
