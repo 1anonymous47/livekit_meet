@@ -168,6 +168,10 @@ async function fetchActiveRooms() {
 
 async function startLobbyPreview() {
   try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Camera/Microphone access requires HTTPS (or http://localhost).');
+    }
+
     lobbyStream = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 640 }, height: { ideal: 360 } },
       audio: true,
@@ -179,12 +183,13 @@ async function startLobbyPreview() {
     // Mic meter
     initAudioMeter(lobbyStream);
   } catch (error) {
-    console.warn('Could not start lobby camera/mic preview:', error);
+    console.warn('Could not start lobby camera/mic preview:', error.message || error);
     isCamEnabled = false;
     isMicEnabled = false;
     updateLobbyButtons();
     lobbyAvatarPreview.style.display = 'flex';
     lobbyAvatarInitials.textContent = getInitials(inputUsername.value);
+    showToast(error.message || 'Media devices not available');
   }
 }
 
