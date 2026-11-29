@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Meet | Group Video Calling</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📹</text></svg>">
+</head>
+<body>
+
+  <!-- =========================================
+       Lobby Screen
+       ========================================= -->
+  <main id="lobby-view">
+    <div class="lobby-container">
+      <header class="brand-header">
+        <h1 class="brand-title">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          Custom Meet
+        </h1>
+        <p class="brand-subtitle">High quality group video conferencing powered by LiveKit</p>
+      </header>
+
+      <div class="lobby-content">
+        <!-- Left: Device Preview -->
+        <div class="preview-container">
+          <div class="preview-box">
+            <video id="lobby-video-preview" autoplay playsinline muted></video>
+            <div id="lobby-avatar-preview" class="preview-placeholder" style="display: none;">
+              <div class="avatar" id="lobby-avatar-initials">U</div>
+              <span>Camera is off</span>
+            </div>
+            <div class="preview-controls">
+              <button id="lobby-btn-mic" class="icon-btn" title="Toggle Microphone" type="button">
+                <!-- Mic On Icon -->
+                <svg class="icon-mic-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+                <!-- Mic Off Icon -->
+                <svg class="icon-mic-off" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                  <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+                  <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </button>
+              <button id="lobby-btn-cam" class="icon-btn" title="Toggle Camera" type="button">
+                <!-- Cam On Icon -->
+                <svg class="icon-cam-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+                <!-- Cam Off Icon -->
+                <svg class="icon-cam-off" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="mic-meter-container">
+            <span>Mic level</span>
+            <div class="mic-meter-bar">
+              <div id="lobby-mic-fill" class="mic-meter-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Join Form -->
+        <div class="form-container">
+          <form id="join-form">
+            <div class="form-group">
+              <label for="input-username">Your Name</label>
+              <div class="input-with-button">
+                <input id="input-username" class="text-input" type="text" placeholder="Enter your name" required autocomplete="off" maxlength="30">
+                <button type="button" id="btn-random-name" class="secondary-btn" title="Suggest random name">🎲 Random</button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label for="input-roomname">Room Name</label>
+              <div class="input-with-button">
+                <input id="input-roomname" class="text-input" type="text" placeholder="e.g. Daily-Standup" required autocomplete="off" maxlength="40">
+                <button type="button" id="btn-random-room" class="secondary-btn" title="Generate new room">✨ New</button>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-join-room" class="primary-btn" style="width: 100%;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Join Call
+            </button>
+          </form>
+
+          <!-- Active Rooms List -->
+          <div id="active-rooms-container" style="display: none; margin-top: 0.5rem;">
+            <div style="font-size: 0.8rem; font-weight: 600; color: #94a3b8; margin-bottom: 0.5rem; text-transform: uppercase;">
+              Active Meetings Now
+            </div>
+            <div id="active-rooms-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+          </div>
+
+          <div class="server-info-badge">
+            <span class="status-dot"></span>
+            <span id="server-url-display">LiveKit Local Server: ws://localhost:7880</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================
+       Meeting Room View
+       ========================================= -->
+  <div id="room-view">
+    <!-- Header -->
+    <header class="room-header">
+      <div class="header-left">
+        <span class="room-badge">LIVE</span>
+        <div class="room-title-wrapper">
+          <h2 id="room-title" class="room-name-display">Room Name</h2>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <span id="call-timer" class="call-timer">00:00</span>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-copy-link" class="copy-link-btn" title="Copy meeting link to share with others">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Share Link
+        </button>
+      </div>
+    </header>
+
+    <!-- Room Body -->
+    <div class="room-body">
+      <!-- Main Video Grid Container -->
+      <section class="grid-container" id="grid-container">
+        <div id="video-grid" class="video-grid grid-1">
+          <!-- Video tiles will be rendered dynamically here -->
+        </div>
+      </section>
+
+      <!-- Right Drawer (Participants & Live Chat) -->
+      <aside id="room-sidebar" class="room-sidebar collapsed">
+        <div class="sidebar-header">
+          <div class="sidebar-tabs">
+            <button id="tab-btn-participants" class="tab-btn active" type="button">
+              People <span id="sidebar-count" class="tab-count">1</span>
+            </button>
+            <button id="tab-btn-chat" class="tab-btn" type="button">
+              In-Call Chat
+            </button>
+          </div>
+          <button id="btn-close-sidebar" class="sidebar-close-btn" title="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Participants Tab Content -->
+        <div id="panel-participants" class="sidebar-panel active">
+          <div id="participants-list" class="participants-list">
+            <!-- Participant rows inserted dynamically -->
+          </div>
+        </div>
+
+        <!-- Chat Tab Content -->
+        <div id="panel-chat" class="sidebar-panel">
+          <div id="chat-messages" class="chat-messages">
+            <!-- Chat messages dynamically added -->
+          </div>
+          <form id="chat-form" class="chat-input-area">
+            <input id="chat-input" class="chat-input" type="text" placeholder="Send a message to everyone..." autocomplete="off">
+            <button type="submit" class="send-btn" title="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Controls -->
+    <footer class="room-controls">
+      <div class="controls-group">
+        <!-- Microphone Toggle -->
+        <button id="btn-toggle-mic" class="control-btn" title="Mute / Unmute Microphone">
+          <svg class="icon-mic-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <svg class="icon-mic-off" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+            <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+            <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+
+        <!-- Camera Toggle -->
+        <button id="btn-toggle-cam" class="control-btn" title="Turn Camera On / Off">
+          <svg class="icon-cam-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <svg class="icon-cam-off" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+        </button>
+
+        <!-- Screen Share Toggle -->
+        <button id="btn-toggle-screen" class="control-btn" title="Share Screen">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </button>
+
+        <!-- Participants Drawer Toggle -->
+        <button id="btn-toggle-participants" class="control-btn" title="Participants">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </button>
+
+        <!-- Chat Drawer Toggle -->
+        <button id="btn-toggle-chat" class="control-btn" title="Chat">
+          <span id="chat-unread-badge" class="badge-unread">0</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
+
+        <!-- Leave Call Button -->
+        <button id="btn-leave-call" class="control-btn leave-btn" title="Leave Call">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
+            <line x1="23" y1="1" x2="1" y2="23"></line>
+          </svg>
+          <span>Leave</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Audio Elements Container for remote participant audio tracks -->
+  <div id="remote-audio-container" style="display:none;"></div>
+
+  <!-- Client JavaScript Bundle -->
+  <script src="/bundle.js"></script>
+</body>
+</html>
